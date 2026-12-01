@@ -7,6 +7,9 @@ frontend/dist/
 frontend/.env*
 !backend/
 !backend/requirements.txt
+!backend/data/
+backend/data/*
+!backend/data/smart_pillow_5000_synthetic.csv
 !backend/app/
 !backend/app/**
 backend/app/**/__pycache__/

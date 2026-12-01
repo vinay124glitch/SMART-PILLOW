@@ -12,6 +12,7 @@ from sklearn.svm import LinearSVC
 from .config import DATA_DIR
 
 DATASET_PATH = DATA_DIR / "smart_pillow_500_complete_dataset.csv"
+POSTURE_DATASET_PATH = DATA_DIR / "smart_pillow_5000_synthetic.csv"
 PRESSURE_COLUMNS = tuple(f"P{index}" for index in range(1, 10))
 TEMPERATURE_COLUMNS = ("Temperature1", "Temperature2")
 
@@ -29,10 +30,14 @@ def compare_models(rows, labels, columns):
     x_train, x_test, y_train, y_test = train_test_split(
         features, labels, test_size=0.25, random_state=42, stratify=labels
     )
-    forest = RandomForestClassifier(n_estimators=100, random_state=42)
     svm = make_pipeline(StandardScaler(), LinearSVC(dual=False, random_state=42))
+    return evaluate_models(columns, x_train, x_test, y_train, y_test, [("Linear SVM", svm)])
+
+
+def evaluate_models(columns, x_train, x_test, y_train, y_test, other_models=()):
+    forest = RandomForestClassifier(n_estimators=100, random_state=42)
     performance = []
-    for name, model in (("Random Forest", forest), ("Linear SVM", svm)):
+    for name, model in (("Random Forest", forest), *other_models):
         model.fit(x_train, y_train)
         predictions = model.predict(x_test)
         precision, recall, f1, _ = precision_recall_fscore_support(
@@ -57,6 +62,17 @@ def compare_models(rows, labels, columns):
             for column, value in zip(columns, forest.feature_importances_)
         ],
     }
+
+
+@lru_cache(maxsize=1)
+def get_posture_classification():
+    columns = (*PRESSURE_COLUMNS, *TEMPERATURE_COLUMNS)
+    with POSTURE_DATASET_PATH.open(encoding="utf-8-sig", newline="") as source:
+        rows = sorted(csv.DictReader(source), key=lambda row: int(row["Time"]))
+    features = [[float(row[column]) for column in columns] for row in rows]
+    labels = [row["Posture"] for row in rows]
+    split = len(rows) * 4 // 5
+    return evaluate_models(columns, features[:split], features[split:], labels[:split], labels[split:])
 
 
 @lru_cache(maxsize=1)

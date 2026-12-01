@@ -170,7 +170,10 @@ export const DatasetCharts = memo(function DatasetCharts({ samples, comparison }
   )
 })
 
-function ModelCharts({ comparison }: { comparison: ModelComparison }) {
+export function ModelCharts({ comparison, chronological = false }: {
+  comparison: ModelComparison
+  chronological?: boolean
+}) {
   const { labels, performance, importance, training_rows, test_rows } = comparison
   const scores = performance.map(model => ({
     model: model.name,
@@ -179,17 +182,33 @@ function ModelCharts({ comparison }: { comparison: ModelComparison }) {
     Recall: Math.round(model.recall * 1000) / 10,
     F1: Math.round(model.f1 * 1000) / 10,
   }))
+  const forestMatrix = performance[0].matrix
+  const classScores = labels.map((posture, index) => {
+    const correct = forestMatrix[index][index]
+    const actual = forestMatrix[index].reduce((sum, count) => sum + count, 0)
+    const predicted = forestMatrix.reduce((sum, row) => sum + row[index], 0)
+    return {
+      posture,
+      Precision: predicted ? Math.round(correct / predicted * 1000) / 10 : 0,
+      Recall: actual ? Math.round(correct / actual * 1000) / 10 : 0,
+      F1: actual + predicted ? Math.round(2 * correct / (actual + predicted) * 1000) / 10 : 0,
+    }
+  })
   return (
     <>
       <p className="text-sm text-slate-500 lg:col-span-2">
-        Both models used {comparison.features.join(', ')} with the same stratified split of {training_rows} training
-        and {test_rows} held-out readings. Precision, recall, and F1 are macro averages.
+        {chronological
+          ? `Random Forest used ${comparison.features.length} sensor channels. It trained on the first ${training_rows.toLocaleString()} readings and was tested on the last ${test_rows.toLocaleString()}.`
+          : `Both models used ${comparison.features.join(', ')} with the same stratified split of ${training_rows} training and ${test_rows} held-out readings.`}
+        {' '}Overall precision, recall, and F1 are macro averages.
       </p>
-      <Bars title="Random Forest and SVM performance" rows={scores} category="model"
+      <Bars title={chronological ? 'Random Forest performance' : 'Random Forest and SVM performance'} rows={scores} category="model"
         series={['Accuracy', 'Precision', 'Recall', 'F1']} percent />
       <Bars title="Random Forest feature importance" rows={importance.map(row => ({
         feature: row.feature, Importance: Math.round(row.importance * 1000) / 10,
       }))} category="feature" series={['Importance']} percent />
+      {chronological && <Bars title="Performance by posture" rows={classScores} category="posture"
+        series={['Precision', 'Recall', 'F1']} percent />}
       {performance.map(model => (
         <Card key={model.name} title={`${model.name} confusion matrix`}>
           <div className="overflow-x-auto">

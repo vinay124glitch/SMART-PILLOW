@@ -2,7 +2,7 @@ import React from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, BedDouble, Activity,
-  FileText, History, Settings, Moon, Sun
+  FileText, History, Settings, Moon, Sun, Cpu
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useWS } from '../context/WSContext'
@@ -10,6 +10,7 @@ import { useWS } from '../context/WSContext'
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/eeg', label: 'Brainwave Lab', icon: Activity },
+  { to: '/aiml', label: 'AI/ML Posture', icon: Cpu },
   { to: '/session', label: 'Sleep Session', icon: BedDouble },
   { to: '/reports', label: 'Reports', icon: FileText },
   { to: '/history', label: 'History', icon: History },
@@ -93,8 +94,9 @@ export function MobileNav() {
           key={to}
           to={to}
           end={to === '/'}
+          aria-label={label}
           className={({ isActive }) =>
-            `flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium rounded-lg transition-colors ${
+            `flex flex-col items-center gap-0.5 px-1 py-1 text-[10px] font-medium rounded-lg transition-colors ${
               isActive ? 'text-sky-600 dark:text-sky-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
             }`
           }

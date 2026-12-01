@@ -18,7 +18,7 @@ from .config import (
     DEFAULT_EMPTY_THRESHOLD,
 )
 from .database import get_db, init_db
-from .dataset_replay import get_dataset_replay
+from .dataset_replay import get_dataset_replay, get_posture_classification
 from .models import Session, SessionSample
 from .esp32_client import esp32_manager
 from .sleep_score import FORMULA_SPEC
@@ -105,6 +105,14 @@ async def websocket_live_endpoint(websocket: WebSocket):
 
 
 # --- SYSTEM & SETTINGS ROUTES ---
+@app.get("/api/dataset/posture-classification")
+def posture_classification():
+    try:
+        return get_posture_classification()
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="The synthetic posture dataset is unavailable.") from exc
+
+
 @app.get("/api/dataset/replay")
 def dataset_replay():
     try:

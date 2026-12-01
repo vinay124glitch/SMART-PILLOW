@@ -12,6 +12,7 @@ import EEGPage from './pages/EEG'
 import ReportsPage from './pages/Reports'
 import HistoryPage from './pages/History'
 import SettingsPage from './pages/Settings'
+import PostureClassification from './pages/PostureClassification'
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
                 <Route path="/reports/:id" element={<ReportsPage />} />
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/aiml" element={<PostureClassification />} />
               </Routes>
             </main>
             <DisclaimerFooter />

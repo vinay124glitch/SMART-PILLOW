@@ -10,6 +10,7 @@ WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/app/ backend/app/
+COPY backend/data/smart_pillow_5000_synthetic.csv backend/data/
 COPY --from=frontend /app/frontend/dist/ frontend/dist/
 ENV PORT=8000
 ENV SMART_PILLOW_MOCK_ONLY=1
