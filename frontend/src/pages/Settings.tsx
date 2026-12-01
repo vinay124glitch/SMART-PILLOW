@@ -3,7 +3,7 @@ import { Card, PageHeader, Badge } from '../components/ui'
 import { useWS } from '../context/WSContext'
 import { Save, RefreshCw, Zap, Grid } from 'lucide-react'
 
-const API = 'http://localhost:8000/api'
+const API = '/api'
 
 const POSTURES = ['Back', 'Left', 'Right', 'Empty'] as const
 type Posture = typeof POSTURES[number]

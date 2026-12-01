@@ -3,7 +3,7 @@ import { useWS } from '../context/WSContext'
 import { Card, PageHeader, Badge } from '../components/ui'
 import { Play, Square, Clock, Activity, RotateCcw } from 'lucide-react'
 
-const API = 'http://localhost:8000/api'
+const API = '/api'
 
 function formatDuration(sec: number) {
   const h = Math.floor(sec / 3600)

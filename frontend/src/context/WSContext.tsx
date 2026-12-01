@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react'
 import type { PillowPayload } from '../types'
 
-const WS_URL = 'ws://localhost:8000/ws/live'
+const WS_URL = new URL('/ws/live', window.location.origin)
+WS_URL.protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
 const RECONNECT_DELAY_MS = 3000
 
 interface WSContextValue {

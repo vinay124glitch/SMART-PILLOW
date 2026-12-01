@@ -9,7 +9,7 @@ import { DisclaimerBanner } from '../components/Disclaimer'
 import { Download, ArrowLeft } from 'lucide-react'
 import type { SessionDetail } from '../types'
 
-const API = 'http://localhost:8000/api'
+const API = '/api'
 
 const POSITION_COLORS: Record<string, string> = {
   Back: '#0ea5e9', Left: '#8b5cf6', Right: '#6366f1', Empty: '#94a3b8'
