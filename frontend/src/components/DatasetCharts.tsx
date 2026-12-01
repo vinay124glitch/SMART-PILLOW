@@ -194,6 +194,48 @@ export function ModelCharts({ comparison, chronological = false }: {
       F1: actual + predicted ? Math.round(2 * correct / (actual + predicted) * 1000) / 10 : 0,
     }
   })
+  const matrices = performance.map(model => (
+    <Card key={model.name} title={`${model.name} confusion matrix`}
+      subtitle="Rows are actual postures. Columns are predicted postures."
+      className={chronological ? 'lg:col-span-2' : ''}>
+      <div className="overflow-x-auto">
+        <table aria-label={`${model.name} held-out confusion matrix`}
+          className="w-full border-separate border-spacing-1 text-center text-sm">
+          <thead>
+            <tr>
+              <th scope="col" className="px-1 text-left">Actual / predicted</th>
+              {labels.map(label => <th scope="col" key={label} className="p-1">{label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {model.matrix.map((row, index) => {
+              const total = row.reduce((sum, count) => sum + count, 0)
+              return (
+                <tr key={labels[index]}>
+                  <th scope="row" className="px-1 text-left">{labels[index]}</th>
+                  {row.map((count, column) => {
+                    const share = total ? count / total : 0
+                    const correct = index === column
+                    const opacity = count === 0 ? 0 : 0.12 + share * 0.76
+                    return (
+                      <td key={labels[column]} className={`rounded p-2 tabular-nums ${share >= 0.65 ? 'text-white' : ''}`}
+                        style={{ backgroundColor: `rgba(${correct ? '3, 105, 161' : '234, 88, 12'}, ${opacity})` }}>
+                        <span className="block font-semibold">{count}</span>
+                        <span className="block text-xs">{(share * 100).toFixed(1)}%</span>
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+        Blue marks correct predictions. Orange marks errors. Percentages are calculated within each actual posture.
+      </p>
+    </Card>
+  ))
   return (
     <>
       <p className="text-sm text-slate-500 lg:col-span-2">
@@ -202,6 +244,7 @@ export function ModelCharts({ comparison, chronological = false }: {
           : `Both models used ${comparison.features.join(', ')} with the same stratified split of ${training_rows} training and ${test_rows} held-out readings.`}
         {' '}Overall precision, recall, and F1 are macro averages.
       </p>
+      {chronological && matrices}
       <Bars title={chronological ? 'Random Forest performance' : 'Random Forest and SVM performance'} rows={scores} category="model"
         series={['Accuracy', 'Precision', 'Recall', 'F1']} percent />
       <Bars title="Random Forest feature importance" rows={importance.map(row => ({
@@ -209,23 +252,7 @@ export function ModelCharts({ comparison, chronological = false }: {
       }))} category="feature" series={['Importance']} percent />
       {chronological && <Bars title="Performance by posture" rows={classScores} category="posture"
         series={['Precision', 'Recall', 'F1']} percent />}
-      {performance.map(model => (
-        <Card key={model.name} title={`${model.name} confusion matrix`}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-center text-sm">
-              <thead><tr><th scope="col">Actual / predicted</th>{labels.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-              <tbody>{model.matrix.map((row, index) => (
-                <tr key={labels[index]}>
-                  <th scope="row" className="p-2">{labels[index]}</th>
-                  {row.map((value, column) => (
-                    <td key={labels[column]} className={index === column ? 'bg-sky-100 dark:bg-sky-900' : ''}>{value}</td>
-                  ))}
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
-        </Card>
-      ))}
+      {!chronological && matrices}
     </>
   )
 }
