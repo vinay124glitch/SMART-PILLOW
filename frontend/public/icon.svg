@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="20" fill="#0ea5e9"/>
+  <!-- Pillow shape -->
+  <path d="M 20 35 C 20 25, 80 25, 80 35 C 85 45, 85 55, 80 65 C 80 75, 20 75, 20 65 C 15 55, 15 45, 20 35 Z" fill="#ffffff" opacity="0.9"/>
+  <!-- Brainwave / EEG ripple -->
+  <path d="M 28 50 L 40 50 L 44 40 L 49 60 L 53 43 L 57 54 L 61 50 L 72 50" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

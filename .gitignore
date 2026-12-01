@@ -1,0 +1,12 @@
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+backend/data/*.db*
+backend/data/smart_pillow_500_complete_dataset.csv
+backend/models/*.joblib
+esp32_firmware/**/wifi_local.h
