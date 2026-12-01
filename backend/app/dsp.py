@@ -1,5 +1,6 @@
 import numpy as np
 from scipy import signal
+from scipy.integrate import trapezoid
 from typing import Dict, Any, List, Tuple
 from .config import ADC_VREF_MV, ADC_MAX_VALUE, DEFAULT_SAMPLING_RATE
 
@@ -196,7 +197,7 @@ class EEGDSPPipeline:
             if not np.any(idx):
                 return 0.0
             # Numerical integration using trapezoid
-            return float(np.trapz(psd[idx], freqs[idx])) if np.sum(idx) > 1 else float(psd[idx][0])
+            return float(trapezoid(psd[idx], freqs[idx])) if np.sum(idx) > 1 else float(psd[idx][0])
 
         nyq = 0.5 * fs
         delta_p = band_power(0.5, 4.0)
