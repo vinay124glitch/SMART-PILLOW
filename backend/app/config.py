@@ -15,6 +15,7 @@ DATABASE_URL = f"sqlite:///{DATA_DIR / 'smart_pillow.db'}"
 DEFAULT_ESP32_IP = "10.144.203.62"
 DEFAULT_ESP32_PORT = 81
 DEFAULT_MOCK_MODE = True
+MOCK_ONLY = os.getenv("SMART_PILLOW_MOCK_ONLY") == "1"
 
 # FSR 3x3 Default grid mapping (row-major: 0=top-left, 8=bottom-right)
 # [0, 1, 2]

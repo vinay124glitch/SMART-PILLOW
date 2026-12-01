@@ -12,4 +12,5 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/app/ backend/app/
 COPY --from=frontend /app/frontend/dist/ frontend/dist/
 ENV PORT=8000
+ENV SMART_PILLOW_MOCK_ONLY=1
 CMD ["sh", "-c", "exec python -m uvicorn backend.app.main:app --host 0.0.0.0 --port \"$PORT\""]

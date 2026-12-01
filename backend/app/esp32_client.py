@@ -12,6 +12,7 @@ from .config import (
     DEFAULT_GRID_ORDER,
     DEFAULT_MOVEMENT_THRESHOLD,
     DEFAULT_EMPTY_THRESHOLD,
+    MOCK_ONLY,
 )
 from .dsp import EEGDSPPipeline
 from .mock_generator import MockDataGenerator
@@ -26,7 +27,7 @@ class ESP32Manager:
         # Settings state
         self.esp32_ip: str = DEFAULT_ESP32_IP
         self.esp32_port: int = DEFAULT_ESP32_PORT
-        self.mock_mode: bool = DEFAULT_MOCK_MODE
+        self.mock_mode: bool = MOCK_ONLY or DEFAULT_MOCK_MODE
         self.tare_baseline: List[int] = [0] * 9
         self.grid_order: List[int] = list(DEFAULT_GRID_ORDER)
         self.movement_threshold: float = DEFAULT_MOVEMENT_THRESHOLD
@@ -107,7 +108,7 @@ class ESP32Manager:
 
     def set_mock_mode(self, enabled: bool):
         """Toggle between hardware connection and mock simulation."""
-        self.mock_mode = enabled
+        self.mock_mode = MOCK_ONLY or enabled
         if self.mock_mode:
             self.status = "mock"
             self.status_detail = "Simulating realistic pillow sensors & EEG"
@@ -116,6 +117,8 @@ class ESP32Manager:
             self.status_detail = f"Connecting to ws://{self.esp32_ip}:{self.esp32_port}..."
 
     def set_hardware_config(self, ip: str, port: int):
+        if MOCK_ONLY:
+            return
         self.esp32_ip = ip
         self.esp32_port = port
         if not self.mock_mode:
